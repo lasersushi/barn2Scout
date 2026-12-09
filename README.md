@@ -229,6 +229,6 @@ Barn2Scout is an **internal team tool** distributed via TestFlight or direct sid
 
 ## Team
 
-Built and maintained by **Lucas Walker** — FTC/FRC software lead, Woodside Priory School.  
+Built and maintained by **Lucas Walker** — FRC software lead, Woodside Priory School.  
 GitHub: [lasersushi](https://github.com/lasersushi)
 </content>
