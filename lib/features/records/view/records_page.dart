@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../data/models/pit_scouting_record.dart';
 import '../../../data/models/scouting_record.dart';
 import '../../../data/repositories/assignment_repository.dart';
+import '../../../data/repositories/match_repository.dart';
 import '../../../data/repositories/pit_scouting_repository.dart';
 import '../../../data/repositories/schedule_repository.dart';
 import '../../../data/repositories/scouting_repository.dart';
@@ -13,7 +14,9 @@ import '../../../data/repositories/sync_repository.dart';
 import '../../../data/repositories/team_repository.dart';
 import '../../leaderboard/cubit/leaderboard_cubit.dart';
 import '../../leaderboard/view/leaderboard_tab.dart';
+import '../../management/cubit/my_matches_cubit.dart';
 import '../../management/cubit/my_tasks_cubit.dart';
+import '../../management/view/my_matches_section.dart';
 import '../../management/view/my_tasks_section.dart';
 import '../../scouting/view/pit_form_page.dart';
 import '../../scouting/view/scouting_form_page.dart';
@@ -51,6 +54,13 @@ class RecordsPage extends StatelessWidget {
                   ctx.read<TeamRepository>(),
                 )..init()),
         BlocProvider(
+            create: (ctx) => MyMatchesCubit(
+                  ctx.read<AssignmentRepository>(),
+                  ctx.read<ScheduleRepository>(),
+                  ctx.read<ScoutingRepository>(),
+                  ctx.read<MatchRepository>(),
+                )..init()),
+        BlocProvider(
             create: (ctx) => LeaderboardCubit(
                   ctx.read<ScoutingRepository>(),
                   ctx.read<PitScoutingRepository>(),
@@ -67,6 +77,7 @@ class RecordsPage extends StatelessWidget {
           context.read<RecordsCubit>().init();
           context.read<PitRecordsCubit>().init();
           context.read<MyTasksCubit>().init();
+          context.read<MyMatchesCubit>().init();
           context.read<LeaderboardCubit>().init();
         },
         child: const _RecordsView(),
@@ -251,17 +262,31 @@ class _MatchRecordsList extends StatelessWidget {
           RecordsLoading() =>
             const Center(child: CircularProgressIndicator()),
           RecordsNoEvent() => const _NoEventState(),
-          RecordsLoaded(:final records) when records.isEmpty => const Center(
-              child: Text(
-                'No match records yet.\nTap "Scout" to add one.',
-                textAlign: TextAlign.center,
-              ),
+          RecordsLoaded(:final records) when records.isEmpty => const Column(
+              children: [
+                MyMatchesSection(),
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      'No match records yet.\nTap "Scout" to add one.',
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          RecordsLoaded(:final records) => ListView.separated(
-              itemCount: records.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (context, index) =>
-                  _MatchRecordTile(record: records[index]),
+          RecordsLoaded(:final records) => Column(
+              children: [
+                const MyMatchesSection(),
+                Expanded(
+                  child: ListView.separated(
+                    itemCount: records.length,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (context, index) =>
+                        _MatchRecordTile(record: records[index]),
+                  ),
+                ),
+              ],
             ),
         };
       },
