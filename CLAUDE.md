@@ -120,6 +120,8 @@ Both record types also carry a nullable `userId` (the Supabase `user_id` the rec
 
 Records are also shareable peer-to-peer via QR code (`qr_record_codec.dart` / `QrScanPage`).
 
+**Supabase schema.** `supabase/migrations/` describes the backend. `20261209000000_baseline_schema.sql` rebuilds the tables, the sign-up trigger, the delete RPCs and the row-level security that the app expects; it was written from the app code, not dumped from the live project, and is guarded to do nothing where `profiles` already exists (so it is safe on production). Admin checks in policies go through `public.is_admin()` / `public.is_super_admin()`, which read `profiles.role`. Any later schema change gets its own dated migration file, and has to be run on the real project before the app version that needs it ships.
+
 ## Scouting forms
 
 ### Match form — FSM
