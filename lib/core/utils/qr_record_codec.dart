@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../data/models/match_ref.dart';
 import '../../data/models/pit_scouting_record.dart';
 import '../../data/models/scouting_record.dart';
 
@@ -25,10 +26,13 @@ class PitQrPayload extends QrPayload {
 /// ~800 chars, and we typically land at 300–500 chars with this format.
 ///
 /// Key mapping:
-///   v        → schema version (always 1 for now)
+///   v        → schema version (2 for match records, 1 for pit records)
 ///   uuid     → uuid
 ///   team     → teamNumber
 ///   match    → matchNumber
+///   lvl      → compLevel   (v2, left out when null)
+///   set      → setNumber   (v2, left out when null)
+///   st       → station     (v2, left out when null)
 ///   event    → eventKey
 ///   scouter  → scouterName
 ///   ts       → timestamp (ms since epoch)
@@ -36,16 +40,25 @@ class PitQrPayload extends QrPayload {
 ///   teleop   → teleopDataJson
 ///   eg       → endgameDataJson
 ///   notes    → notes
+///
+/// v2 only adds optional keys, so v1 codes still decode (as quals with no
+/// station) and older app versions can still read v2 codes; they just drop
+/// the level and station.
 class QrRecordCodec {
   QrRecordCodec._();
+
+  static const _compLevels = {'qm', 'ef', 'qf', 'sf', 'f'};
 
   /// Encode [record] into a compact JSON string suitable for a QR code.
   static String encode(ScoutingRecord record) {
     final payload = {
-      'v': 1,
+      'v': 2,
       'uuid': record.uuid,
       'team': record.teamNumber,
       'match': record.matchNumber,
+      if (record.compLevel != null) 'lvl': record.compLevel,
+      if (record.setNumber != null) 'set': record.setNumber,
+      if (record.station != null) 'st': record.station,
       'event': record.eventKey,
       'scouter': record.scouterName,
       'ts': record.timestamp.millisecondsSinceEpoch,
@@ -133,10 +146,18 @@ class QrRecordCodec {
     Map<String, dynamic> toMap(dynamic v) =>
         (v is Map<String, dynamic>) ? v : <String, dynamic>{};
 
+    // v2 keys — absent on v1 codes. Wrong types are dropped, not fatal.
+    final lvl = map['lvl'];
+    final set = map['set'];
+    final st = map['st'];
+
     return ScoutingRecord.create(
       uuid: uuid,
       teamNumber: team,
       matchNumber: match,
+      compLevel: _compLevels.contains(lvl) ? lvl as String : null,
+      setNumber: set is int ? set : null,
+      station: DriverStation.fromKey(st is String ? st : null)?.key,
       eventKey: event,
       scouterName: scouter,
       timestamp: DateTime.fromMillisecondsSinceEpoch(ts),
