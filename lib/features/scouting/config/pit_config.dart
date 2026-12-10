@@ -50,37 +50,6 @@ const List<FieldConfig> kPitScoutingConfig = [
     max: 60,
     section: 'Hardware',
   ),
-FieldConfig(
-    key: 'pit_trench',
-    label: 'Can go under the trench?',
-    phase: ScoutPhase.auto,
-    type: FieldType.toggle,
-    section: 'Hardware',
-),
-FieldConfig(
-    key: 'pit_bump',
-    label: 'Can go over the bump?',
-    phase: ScoutPhase.auto,
-    type: FieldType.toggle,
-    section: 'Hardware',
-),
-FieldConfig(
-    key: 'pit_bps',
-    label: 'Balls per second',
-    phase: ScoutPhase.auto,
-    type: FieldType.number,
-    min: 0,
-    max: 30,
-    section: 'Hardware',
-),
-FieldConfig(
-    key: 'pit_climb',
-    label: 'Climb type',
-    phase: ScoutPhase.auto,
-    type: FieldType.choice,
-    options: ['None', 'L1', 'L2', 'L3'],
-    section: 'Hardware',
-  ),
   // Software capabilities -------------------------------------------------------
   FieldConfig(
     key: 'pit_auto_leave',
@@ -95,15 +64,6 @@ FieldConfig(
     phase: ScoutPhase.auto,
     type: FieldType.toggle,
     section: 'Software',
-  ),
-  FieldConfig(
-    key: 'pit_auto_swipes',
-    label: 'How many swipes in the nuetral zone during auto?',
-    phase: ScoutPhase.auto,
-    type: FieldType.rating,
-    section: 'Software',
-    min: 0,
-    max: 5,
   ),
   FieldConfig(
     key: 'pit_vision_setup',
