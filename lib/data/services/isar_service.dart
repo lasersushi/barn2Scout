@@ -23,6 +23,7 @@ class IsarService {
         EventSchema,
         PitAssignmentSchema,
         ScoutProfileSchema,
+        ScoutShiftSchema,
       ],
       directory: dir.path,
       name: 'barn2scout',
