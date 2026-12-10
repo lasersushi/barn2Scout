@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../data/models/scout_profile.dart';
 import '../cubit/management_cubit.dart';
 import 'assign_sheet.dart';
+import 'match_shifts_page.dart';
 import 'scout_xp_page.dart';
 
 class ManagementPage extends StatefulWidget {
@@ -74,6 +75,18 @@ class _Roster extends StatelessWidget {
           subtitle: const Text('Reports filed and XP earned by each scout'),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => ScoutXpPage.push(context),
+        ),
+
+        ListTile(
+          leading: const Icon(Icons.event_seat_outlined),
+          title: const Text('Match shifts'),
+          subtitle: const Text('Who watches which driver station, and when'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => MatchShiftsPage.push(
+            context,
+            eventKey: state.eventKey,
+            profiles: state.profiles,
+          ),
         ),
 
         const _SectionHeader('Scouts'),
