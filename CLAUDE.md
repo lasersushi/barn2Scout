@@ -187,6 +187,15 @@ Two cubits read from it, for two different audiences:
 
 Both bail to an empty/no-event state via the same `EventStatus.past` check `RatingsCubit` and `PicklistCubit` use (see Teams feature, below).
 
+## Admin: match scouting shifts
+
+A `ScoutShift` (Isar, mirrors the Supabase `scout_shifts` table) is one scout on one driver station for a run of quals, e.g. Blue 2 for quals 1–20. `AssignmentRepository` adds, deletes and pulls them like pit assignments (push-only writes, replace-all pull per event, pulled during sync).
+
+- `MatchShiftsCubit` / `MatchShiftsPage` (opened from the Manager tab) — admins hand out shifts. `clashingShift` refuses two scouts on the same slot in the same match.
+- `MyMatchesCubit` / `MyMatchesSection` (above the match records list) — the signed-in scout's next matches. `jobsForShifts` (`lib/data/models/scout_job.dart`) takes the team in each slot from the TBA schedule and marks a match done once a qual record for that team exists. Tapping one opens `ScoutingFormPage` with the team, `MatchRef` and `DriverStation` filled in.
+
+The schedule is saved to the `FrcMatch` collection (`MatchRepository.cacheQuals`) whenever TBA answers, and `MyMatchesCubit` falls back to it offline. Shifts cover quals only; playoff matches are still started by hand with the Playoff match type.
+
 ## Leaderboard / XP
 
 Third tab in `RecordsPage`, backed by `LeaderboardCubit`. Current event only. It bails to `LeaderboardNoEvent` on `EventStatus.past`, like the other per-event cubits. Rules live in `lib/features/leaderboard/xp.dart`: match report 10 XP, pit report 15 XP, +5 XP when `notes` plus every `FieldType.text` field total ≥ 20 characters, and a new level every 100 XP.
