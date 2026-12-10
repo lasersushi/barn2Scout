@@ -1,8 +1,11 @@
 import 'package:isar_community/isar.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
 
+import '../models/match_ref.dart';
 import '../models/pit_assignment.dart';
 import '../models/scout_profile.dart';
+import '../models/scout_shift.dart';
 
 class AssignmentRepository {
   AssignmentRepository(this._isar);
@@ -12,6 +15,7 @@ class AssignmentRepository {
 
   IsarCollection<PitAssignment> get _assignments => _isar.pitAssignments;
   IsarCollection<ScoutProfile> get _profiles => _isar.scoutProfiles;
+  IsarCollection<ScoutShift> get _shifts => _isar.scoutShifts;
 
   String? get _currentUserId => _client.auth.currentUser?.id;
 
@@ -141,6 +145,78 @@ class AssignmentRepository {
     await _isar.writeTxn(() async {
       await _profiles.clear();
       await _profiles.putAll(fresh);
+    });
+  }
+
+  // ── Match scouting shifts ───────────────────────────────────────────────
+
+  Stream<List<ScoutShift>> watchShiftsForEvent(String eventKey) => _shifts
+      .filter()
+      .eventKeyEqualTo(eventKey)
+      .sortByFirstMatch()
+      .watch(fireImmediately: true);
+
+  Stream<List<ScoutShift>> watchMyShifts(String eventKey) {
+    final uid = _currentUserId;
+    if (uid == null) return Stream.value(const []);
+    return _shifts
+        .filter()
+        .eventKeyEqualTo(eventKey)
+        .and()
+        .userIdEqualTo(uid)
+        .sortByFirstMatch()
+        .watch(fireImmediately: true);
+  }
+
+  /// Gives [userId] [station] for quals [first] to [last] at [eventKey].
+  /// Push-only like [setAssignments]: writes straight to Supabase, then
+  /// pulls so the local copy matches.
+  Future<void> addShift({
+    required String eventKey,
+    required String userId,
+    required DriverStation station,
+    required int first,
+    required int last,
+  }) async {
+    final assignedBy = _currentUserId;
+    if (assignedBy == null) throw StateError('Not signed in.');
+
+    await _client.from('scout_shifts').insert({
+      'id': const Uuid().v4(),
+      'event_key': eventKey,
+      'user_id': userId,
+      'station': station.key,
+      'first_match': first,
+      'last_match': last,
+      'assigned_by': assignedBy,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    });
+    await pullShiftsForEvent(eventKey);
+  }
+
+  Future<void> deleteShift(ScoutShift shift) async {
+    await _client.from('scout_shifts').delete().eq('id', shift.uuid);
+    await pullShiftsForEvent(shift.eventKey);
+  }
+
+  Future<void> pullShiftsForEvent(String eventKey) async {
+    if (_client.auth.currentUser == null) return;
+
+    final rows = await _client
+        .from('scout_shifts')
+        .select()
+        .eq('event_key', eventKey) as List<dynamic>;
+
+    final fresh = rows
+        .cast<Map<String, dynamic>>()
+        .map(ScoutShift.fromSupabase)
+        .toList();
+
+    await _isar.writeTxn(() async {
+      final stale =
+          await _shifts.filter().eventKeyEqualTo(eventKey).findAll();
+      await _shifts.deleteAll([for (final s in stale) s.id]);
+      await _shifts.putAll(fresh);
     });
   }
 }

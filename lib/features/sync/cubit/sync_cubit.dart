@@ -120,6 +120,7 @@ class SyncCubit extends Cubit<SyncState> {
   Future<void> _pullAssignments(String eventKey) async {
     await _assignments.pullProfiles();
     await _assignments.pullForEvent(eventKey);
+    await _assignments.pullShiftsForEvent(eventKey);
   }
 
   @override
