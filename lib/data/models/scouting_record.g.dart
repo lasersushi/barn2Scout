@@ -22,45 +22,56 @@ const ScoutingRecordSchema = CollectionSchema(
       name: r'autoDataJson',
       type: IsarType.string,
     ),
-    r'endgameDataJson': PropertySchema(
+    r'compLevel': PropertySchema(
       id: 1,
+      name: r'compLevel',
+      type: IsarType.string,
+    ),
+    r'endgameDataJson': PropertySchema(
+      id: 2,
       name: r'endgameDataJson',
       type: IsarType.string,
     ),
     r'eventKey': PropertySchema(
-      id: 2,
+      id: 3,
       name: r'eventKey',
       type: IsarType.string,
     ),
     r'matchNumber': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'matchNumber',
       type: IsarType.long,
     ),
-    r'notes': PropertySchema(id: 4, name: r'notes', type: IsarType.string),
+    r'notes': PropertySchema(id: 5, name: r'notes', type: IsarType.string),
     r'scouterName': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'scouterName',
       type: IsarType.string,
     ),
-    r'synced': PropertySchema(id: 6, name: r'synced', type: IsarType.bool),
-    r'teamNumber': PropertySchema(
+    r'setNumber': PropertySchema(
       id: 7,
+      name: r'setNumber',
+      type: IsarType.long,
+    ),
+    r'station': PropertySchema(id: 8, name: r'station', type: IsarType.string),
+    r'synced': PropertySchema(id: 9, name: r'synced', type: IsarType.bool),
+    r'teamNumber': PropertySchema(
+      id: 10,
       name: r'teamNumber',
       type: IsarType.long,
     ),
     r'teleopDataJson': PropertySchema(
-      id: 8,
+      id: 11,
       name: r'teleopDataJson',
       type: IsarType.string,
     ),
     r'timestamp': PropertySchema(
-      id: 9,
+      id: 12,
       name: r'timestamp',
       type: IsarType.dateTime,
     ),
-    r'userId': PropertySchema(id: 10, name: r'userId', type: IsarType.string),
-    r'uuid': PropertySchema(id: 11, name: r'uuid', type: IsarType.string),
+    r'userId': PropertySchema(id: 13, name: r'userId', type: IsarType.string),
+    r'uuid': PropertySchema(id: 14, name: r'uuid', type: IsarType.string),
   },
 
   estimateSize: _scoutingRecordEstimateSize,
@@ -138,10 +149,22 @@ int _scoutingRecordEstimateSize(
 ) {
   var bytesCount = offsets.last;
   bytesCount += 3 + object.autoDataJson.length * 3;
+  {
+    final value = object.compLevel;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   bytesCount += 3 + object.endgameDataJson.length * 3;
   bytesCount += 3 + object.eventKey.length * 3;
   bytesCount += 3 + object.notes.length * 3;
   bytesCount += 3 + object.scouterName.length * 3;
+  {
+    final value = object.station;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   bytesCount += 3 + object.teleopDataJson.length * 3;
   {
     final value = object.userId;
@@ -160,17 +183,20 @@ void _scoutingRecordSerialize(
   Map<Type, List<int>> allOffsets,
 ) {
   writer.writeString(offsets[0], object.autoDataJson);
-  writer.writeString(offsets[1], object.endgameDataJson);
-  writer.writeString(offsets[2], object.eventKey);
-  writer.writeLong(offsets[3], object.matchNumber);
-  writer.writeString(offsets[4], object.notes);
-  writer.writeString(offsets[5], object.scouterName);
-  writer.writeBool(offsets[6], object.synced);
-  writer.writeLong(offsets[7], object.teamNumber);
-  writer.writeString(offsets[8], object.teleopDataJson);
-  writer.writeDateTime(offsets[9], object.timestamp);
-  writer.writeString(offsets[10], object.userId);
-  writer.writeString(offsets[11], object.uuid);
+  writer.writeString(offsets[1], object.compLevel);
+  writer.writeString(offsets[2], object.endgameDataJson);
+  writer.writeString(offsets[3], object.eventKey);
+  writer.writeLong(offsets[4], object.matchNumber);
+  writer.writeString(offsets[5], object.notes);
+  writer.writeString(offsets[6], object.scouterName);
+  writer.writeLong(offsets[7], object.setNumber);
+  writer.writeString(offsets[8], object.station);
+  writer.writeBool(offsets[9], object.synced);
+  writer.writeLong(offsets[10], object.teamNumber);
+  writer.writeString(offsets[11], object.teleopDataJson);
+  writer.writeDateTime(offsets[12], object.timestamp);
+  writer.writeString(offsets[13], object.userId);
+  writer.writeString(offsets[14], object.uuid);
 }
 
 ScoutingRecord _scoutingRecordDeserialize(
@@ -181,18 +207,21 @@ ScoutingRecord _scoutingRecordDeserialize(
 ) {
   final object = ScoutingRecord();
   object.autoDataJson = reader.readString(offsets[0]);
-  object.endgameDataJson = reader.readString(offsets[1]);
-  object.eventKey = reader.readString(offsets[2]);
+  object.compLevel = reader.readStringOrNull(offsets[1]);
+  object.endgameDataJson = reader.readString(offsets[2]);
+  object.eventKey = reader.readString(offsets[3]);
   object.id = id;
-  object.matchNumber = reader.readLong(offsets[3]);
-  object.notes = reader.readString(offsets[4]);
-  object.scouterName = reader.readString(offsets[5]);
-  object.synced = reader.readBool(offsets[6]);
-  object.teamNumber = reader.readLong(offsets[7]);
-  object.teleopDataJson = reader.readString(offsets[8]);
-  object.timestamp = reader.readDateTime(offsets[9]);
-  object.userId = reader.readStringOrNull(offsets[10]);
-  object.uuid = reader.readString(offsets[11]);
+  object.matchNumber = reader.readLong(offsets[4]);
+  object.notes = reader.readString(offsets[5]);
+  object.scouterName = reader.readString(offsets[6]);
+  object.setNumber = reader.readLongOrNull(offsets[7]);
+  object.station = reader.readStringOrNull(offsets[8]);
+  object.synced = reader.readBool(offsets[9]);
+  object.teamNumber = reader.readLong(offsets[10]);
+  object.teleopDataJson = reader.readString(offsets[11]);
+  object.timestamp = reader.readDateTime(offsets[12]);
+  object.userId = reader.readStringOrNull(offsets[13]);
+  object.uuid = reader.readString(offsets[14]);
   return object;
 }
 
@@ -206,26 +235,32 @@ P _scoutingRecordDeserializeProp<P>(
     case 0:
       return (reader.readString(offset)) as P;
     case 1:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 2:
       return (reader.readString(offset)) as P;
     case 3:
-      return (reader.readLong(offset)) as P;
-    case 4:
       return (reader.readString(offset)) as P;
+    case 4:
+      return (reader.readLong(offset)) as P;
     case 5:
       return (reader.readString(offset)) as P;
     case 6:
-      return (reader.readBool(offset)) as P;
-    case 7:
-      return (reader.readLong(offset)) as P;
-    case 8:
       return (reader.readString(offset)) as P;
-    case 9:
-      return (reader.readDateTime(offset)) as P;
-    case 10:
+    case 7:
+      return (reader.readLongOrNull(offset)) as P;
+    case 8:
       return (reader.readStringOrNull(offset)) as P;
+    case 9:
+      return (reader.readBool(offset)) as P;
+    case 10:
+      return (reader.readLong(offset)) as P;
     case 11:
+      return (reader.readString(offset)) as P;
+    case 12:
+      return (reader.readDateTime(offset)) as P;
+    case 13:
+      return (reader.readStringOrNull(offset)) as P;
+    case 14:
       return (reader.readString(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -861,6 +896,165 @@ extension ScoutingRecordQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.greaterThan(property: r'autoDataJson', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  compLevelIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'compLevel'),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  compLevelIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'compLevel'),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  compLevelEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'compLevel',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  compLevelGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'compLevel',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  compLevelLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'compLevel',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  compLevelBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'compLevel',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  compLevelStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'compLevel',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  compLevelEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'compLevel',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  compLevelContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'compLevel',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  compLevelMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'compLevel',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  compLevelIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'compLevel', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  compLevelIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'compLevel', value: ''),
       );
     });
   }
@@ -1540,6 +1734,238 @@ extension ScoutingRecordQueryFilter
   }
 
   QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  setNumberIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'setNumber'),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  setNumberIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'setNumber'),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  setNumberEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'setNumber', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  setNumberGreaterThan(int? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'setNumber',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  setNumberLessThan(int? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'setNumber',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  setNumberBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'setNumber',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  stationIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'station'),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  stationIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'station'),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  stationEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'station',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  stationGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'station',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  stationLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'station',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  stationBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'station',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  stationStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'station',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  stationEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'station',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  stationContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'station',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  stationMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'station',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  stationIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'station', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
+  stationIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'station', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterFilterCondition>
   syncedEqualTo(bool value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -2122,6 +2548,19 @@ extension ScoutingRecordQuerySortBy
     });
   }
 
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterSortBy> sortByCompLevel() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'compLevel', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterSortBy>
+  sortByCompLevelDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'compLevel', Sort.desc);
+    });
+  }
+
   QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterSortBy>
   sortByEndgameDataJson() {
     return QueryBuilder.apply(this, (query) {
@@ -2186,6 +2625,32 @@ extension ScoutingRecordQuerySortBy
   sortByScouterNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'scouterName', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterSortBy> sortBySetNumber() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'setNumber', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterSortBy>
+  sortBySetNumberDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'setNumber', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterSortBy> sortByStation() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'station', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterSortBy>
+  sortByStationDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'station', Sort.desc);
     });
   }
 
@@ -2285,6 +2750,19 @@ extension ScoutingRecordQuerySortThenBy
     });
   }
 
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterSortBy> thenByCompLevel() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'compLevel', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterSortBy>
+  thenByCompLevelDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'compLevel', Sort.desc);
+    });
+  }
+
   QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterSortBy>
   thenByEndgameDataJson() {
     return QueryBuilder.apply(this, (query) {
@@ -2361,6 +2839,32 @@ extension ScoutingRecordQuerySortThenBy
   thenByScouterNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'scouterName', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterSortBy> thenBySetNumber() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'setNumber', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterSortBy>
+  thenBySetNumberDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'setNumber', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterSortBy> thenByStation() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'station', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QAfterSortBy>
+  thenByStationDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'station', Sort.desc);
     });
   }
 
@@ -2453,6 +2957,14 @@ extension ScoutingRecordQueryWhereDistinct
     });
   }
 
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QDistinct> distinctByCompLevel({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'compLevel', caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<ScoutingRecord, ScoutingRecord, QDistinct>
   distinctByEndgameDataJson({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -2490,6 +3002,21 @@ extension ScoutingRecordQueryWhereDistinct
   distinctByScouterName({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'scouterName', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QDistinct>
+  distinctBySetNumber() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'setNumber');
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, ScoutingRecord, QDistinct> distinctByStation({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'station', caseSensitive: caseSensitive);
     });
   }
 
@@ -2555,6 +3082,12 @@ extension ScoutingRecordQueryProperty
     });
   }
 
+  QueryBuilder<ScoutingRecord, String?, QQueryOperations> compLevelProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'compLevel');
+    });
+  }
+
   QueryBuilder<ScoutingRecord, String, QQueryOperations>
   endgameDataJsonProperty() {
     return QueryBuilder.apply(this, (query) {
@@ -2583,6 +3116,18 @@ extension ScoutingRecordQueryProperty
   QueryBuilder<ScoutingRecord, String, QQueryOperations> scouterNameProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'scouterName');
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, int?, QQueryOperations> setNumberProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'setNumber');
+    });
+  }
+
+  QueryBuilder<ScoutingRecord, String?, QQueryOperations> stationProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'station');
     });
   }
 

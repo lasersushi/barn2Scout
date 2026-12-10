@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:isar_community/isar.dart';
 
+import 'match_ref.dart';
+
 part 'scouting_record.g.dart';
 
 /// One team's performance in one match, as recorded by one scouter.
@@ -25,6 +27,18 @@ class ScoutingRecord {
 
   @Index()
   late int matchNumber;
+
+  /// TBA comp level ("qm", "sf", "f"). Null on records saved before the level
+  /// was stored; those were all quals. Read through [match].
+  String? compLevel;
+
+  /// TBA set number: the playoff match number in double elimination ("sf8m1"
+  /// is Playoff 8). Null on older records.
+  int? setNumber;
+
+  /// Driver station the scout watched, as a [DriverStation.key] ("red1").
+  /// Null when the scout didn't pick one.
+  String? station;
 
   late String eventKey;
   late String scouterName;
@@ -61,12 +75,26 @@ class ScoutingRecord {
   set endgameData(Map<String, dynamic> value) =>
       endgameDataJson = jsonEncode(value);
 
+  /// Which match this is, e.g. "Playoff 8". Older records read as quals.
+  @ignore
+  MatchRef get match => MatchRef.stored(
+        compLevel: compLevel,
+        setNumber: setNumber,
+        matchNumber: matchNumber,
+      );
+
+  @ignore
+  DriverStation? get driverStation => DriverStation.fromKey(station);
+
   ScoutingRecord();
 
   ScoutingRecord.create({
     required this.uuid,
     required this.teamNumber,
     required this.matchNumber,
+    this.compLevel,
+    this.setNumber,
+    this.station,
     required this.eventKey,
     required this.scouterName,
     required this.timestamp,
