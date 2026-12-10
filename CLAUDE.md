@@ -106,6 +106,8 @@ Both `HomeShell` and `AdminShell` are `StatefulWidget`s with their own `WidgetsB
 
 Isar is the device source of truth. `ScoutingRecord.synced` and `PitScoutingRecord.synced` (indexed bools) mark the offline queue.
 
+Match records identify their match with `matchNumber` plus nullable `compLevel` and `setNumber` (TBA's fields), and a nullable `station` (`DriverStation.key`, e.g. `"red1"`). Always read the match through `record.match` (a `MatchRef`, `lib/data/models/match_ref.dart`), never `matchNumber` alone: "Playoff 8" is `sf` set 8 match 1, and records saved before these fields existed have a null `compLevel` and read as quals. Use `MatchRef.label` wherever a match is shown.
+
 Both record types also carry a nullable `userId` (the Supabase `user_id` the record is attributed to). Push stamps it with the pushing account via `markSynced(..., userId:)`; pull copies it from the server row and backfills it onto local records that predate the field.
 
 `SyncRepository` handles bidirectional sync for three things:
@@ -118,7 +120,9 @@ Both record types also carry a nullable `userId` (the Supabase `user_id` the rec
 - `Timer.periodic(1 min)` pulls records and picklists silently
 - `StreamSubscription` on `ScoutingRepository.watchAll()` and `PitScoutingRepository.watchAll()` auto-pushes when unsynced count increases
 
-Records are also shareable peer-to-peer via QR code (`qr_record_codec.dart` / `QrScanPage`).
+Records are also shareable peer-to-peer via QR code (`qr_record_codec.dart` / `QrScanPage`). Match codes are v2: v1 plus optional `lvl`, `set` and `st` keys. Keep decoding v1, and only ever add optional keys, so codes keep working between app versions at an event.
+
+Database changes go in `supabase/migrations/` and must be run on the production project before a build that depends on them ships (the push upserts fail on unknown columns).
 
 ## Scouting forms
 
