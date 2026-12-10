@@ -192,7 +192,8 @@ class _RecordsViewState extends State<_RecordsView>
         ScoutingFormPage.route(
           isMatch: request.isMatch,
           teamNumber: request.teamNumber,
-          matchNumber: request.matchNumber,
+          match: request.match,
+          station: request.station,
           eventKey: request.eventKey,
           scouterName: request.scouterName,
         ),

@@ -1,3 +1,4 @@
+import 'package:barn2scout/data/models/match_ref.dart';
 import 'package:barn2scout/features/scouting/bloc/scouting_form_bloc.dart';
 import 'package:barn2scout/features/scouting/config/game_config.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,7 +12,7 @@ void main() {
         repository: repository,
         config: kDefaultGameConfig,
         teamNumber: 751,
-        matchNumber: 12,
+        match: MatchRef.of(MatchLevel.qual, 12),
         eventKey: '2027casvr',
         scouterName: 'Lucas',
       );
@@ -82,5 +83,27 @@ void main() {
     expect(record.autoData['auto_scored_l1'], 3);
     expect(record.teleopData['teleop_scored_l1'], 5);
     expect(record.synced, isFalse);
+  });
+
+  test('saves the match level and driver station the scout picked', () async {
+    final bloc = ScoutingFormBloc(
+      repository: repository,
+      config: kDefaultGameConfig,
+      teamNumber: 751,
+      match: MatchRef.of(MatchLevel.playoff, 8),
+      station: DriverStation.red3,
+      eventKey: '2027casvr',
+      scouterName: 'Lucas',
+    );
+    addTearDown(bloc.close);
+
+    bloc.add(const FormSubmitted());
+    await pumpEventQueue();
+
+    final record = repository.saved.single;
+    expect(record.compLevel, 'sf');
+    expect(record.setNumber, 8);
+    expect(record.matchNumber, 1);
+    expect(record.station, 'red3');
   });
 }

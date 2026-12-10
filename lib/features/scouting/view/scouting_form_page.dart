@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../data/models/match_ref.dart';
 import '../../../data/repositories/scouting_repository.dart';
 import '../bloc/scouting_form_bloc.dart';
 import '../config/field_config.dart';
@@ -13,7 +14,8 @@ class ScoutingFormPage extends StatelessWidget {
   const ScoutingFormPage({
     super.key,
     required this.teamNumber,
-    required this.matchNumber,
+    required this.match,
+    this.station,
     required this.eventKey,
     required this.scouterName,
     required this.isMatch,
@@ -22,14 +24,16 @@ class ScoutingFormPage extends StatelessWidget {
 
   final int teamNumber;
   final bool isMatch;
-  final int matchNumber;
+  final MatchRef match;
+  final DriverStation? station;
   final String eventKey;
   final String scouterName;
   final List<FieldConfig> config;
 
   static Route<void> route({
     required int teamNumber,
-    required int matchNumber,
+    required MatchRef match,
+    DriverStation? station,
     required String eventKey,
     required String scouterName,
     required bool isMatch,
@@ -39,7 +43,8 @@ class ScoutingFormPage extends StatelessWidget {
       builder: (_) => ScoutingFormPage(
         teamNumber: teamNumber,
         isMatch: isMatch,
-        matchNumber: matchNumber,
+        match: match,
+        station: station,
         eventKey: eventKey,
         scouterName: scouterName,
         config: config,
@@ -54,7 +59,8 @@ class ScoutingFormPage extends StatelessWidget {
         repository: context.read<ScoutingRepository>(),
         config: config,
         teamNumber: teamNumber,
-        matchNumber: matchNumber,
+        match: match,
+        station: station,
         eventKey: eventKey,
         scouterName: scouterName,
       ),
@@ -79,7 +85,7 @@ class ScoutingFormView extends StatelessWidget {
           messenger.showSnackBar(
             SnackBar(
               content: Text(
-                  'Saved team ${bloc.teamNumber} · match ${bloc.matchNumber}'),
+                  'Saved team ${bloc.teamNumber} · ${bloc.match.label}'),
             ),
           );
         } else if (state.status == FormStatus.failure) {
@@ -92,7 +98,7 @@ class ScoutingFormView extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             title: Text(
-                'Team ${bloc.teamNumber} · Match ${bloc.matchNumber}'),
+                _title(bloc)),
           ),
           body: Column(
             children: [
@@ -323,3 +329,10 @@ class _FormNavBar extends StatelessWidget {
     );
   }
 }
+
+/// "Team 751 · Playoff 8 · Blue 2", or without the station if none was picked.
+String _title(ScoutingFormBloc bloc) => [
+      'Team ${bloc.teamNumber}',
+      bloc.match.label,
+      if (bloc.station case final s?) s.label,
+    ].join(' · ');

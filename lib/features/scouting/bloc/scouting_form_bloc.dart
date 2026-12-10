@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../data/models/match_ref.dart';
 import '../../../data/models/scouting_record.dart';
 import '../../../data/repositories/scouting_repository.dart';
 import '../config/field_config.dart';
@@ -20,7 +21,8 @@ class ScoutingFormBloc extends Bloc<ScoutingFormEvent, ScoutingFormState> {
     required this.repository,
     required this.config,
     required this.teamNumber,
-    required this.matchNumber,
+    required this.match,
+    this.station,
     required this.eventKey,
     required this.scouterName,
   }) : super(ScoutingFormState.initial(config)) {
@@ -34,7 +36,8 @@ class ScoutingFormBloc extends Bloc<ScoutingFormEvent, ScoutingFormState> {
   final ScoutingRepository repository;
   final List<FieldConfig> config;
   final int teamNumber;
-  final int matchNumber;
+  final MatchRef match;
+  final DriverStation? station;
   final String eventKey;
   final String scouterName;
 
@@ -75,7 +78,10 @@ class ScoutingFormBloc extends Bloc<ScoutingFormEvent, ScoutingFormState> {
       final record = ScoutingRecord.create(
         uuid: _uuid.v4(),
         teamNumber: teamNumber,
-        matchNumber: matchNumber,
+        matchNumber: match.matchNumber,
+        compLevel: match.compLevel,
+        setNumber: match.setNumber,
+        station: station?.key,
         eventKey: eventKey,
         scouterName: scouterName,
         timestamp: DateTime.now(),
