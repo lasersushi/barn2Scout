@@ -290,7 +290,7 @@ class _MatchRecordTile extends StatelessWidget {
           ),
         ),
       ),
-      title: Text('Team ${record.teamNumber} · Match ${record.matchNumber}'),
+      title: Text('Team ${record.teamNumber} · ${record.match.label}'),
       subtitle: Text('${record.scouterName} · $when'),
       trailing: Icon(
         record.synced ? Icons.cloud_done_outlined : Icons.cloud_off_outlined,
@@ -324,7 +324,7 @@ class _MatchRecordTile extends StatelessWidget {
       builder: (_) => AlertDialog(
         title: const Text('Delete record?'),
         content: Text(
-          'Team ${record.teamNumber} · Match ${record.matchNumber} will be permanently deleted.',
+          'Team ${record.teamNumber} · ${record.match.label} will be permanently deleted.',
         ),
         actions: [
           TextButton(

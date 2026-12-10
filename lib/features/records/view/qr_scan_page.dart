@@ -69,7 +69,7 @@ class _QrScanPageState extends State<QrScanPage> {
         MatchQrPayload(:final record) => () async {
             await context.read<ScoutingRepository>().save(record);
             return 'Imported Team ${record.teamNumber} · '
-                'Match ${record.matchNumber}';
+                '${record.match.label}';
           },
         PitQrPayload(:final record) => () async {
             await context.read<PitScoutingRepository>().save(record);

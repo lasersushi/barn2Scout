@@ -30,7 +30,7 @@ class RecordDetailPage extends StatelessWidget {
       builder: (_) => AlertDialog(
         title: const Text('Delete record?'),
         content: Text(
-          'Team ${record.teamNumber} · Match ${record.matchNumber} will be permanently deleted.',
+          'Team ${record.teamNumber} · ${record.match.label} will be permanently deleted.',
         ),
         actions: [
           TextButton(
@@ -73,7 +73,7 @@ class RecordDetailPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Team ${record.teamNumber} · Match ${record.matchNumber}'),
+        title: Text('Team ${record.teamNumber} · ${record.match.label}'),
         actions: [
           if (isAdmin)
             IconButton(
@@ -135,6 +135,8 @@ class RecordDetailPage extends StatelessWidget {
 
             // ── Stats summary ─────────────────────────────────────────────
             _InfoRow(label: 'Event', value: record.eventKey),
+            if (record.driverStation case final station?)
+              _InfoRow(label: 'Driver station', value: station.label),
             _InfoRow(label: 'Scouter', value: record.scouterName),
             _InfoRow(label: 'Recorded', value: when),
             _InfoRow(
