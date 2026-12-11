@@ -23,7 +23,7 @@ void main() {
     addTearDown(bloc.close);
 
     expect(bloc.state.phase, FormPhase.auto);
-    expect(bloc.state.values['auto_scored_l1'], 0);
+    expect(bloc.state.values['auto_rating'], 0);
     expect(bloc.state.values['auto_left_line'], false);
   });
 
@@ -66,9 +66,9 @@ void main() {
     addTearDown(bloc.close);
 
     final autoField =
-        kDefaultGameConfig.firstWhere((f) => f.key == 'auto_scored_l1');
+        kDefaultGameConfig.firstWhere((f) => f.key == 'auto_rating');
     final teleopField =
-        kDefaultGameConfig.firstWhere((f) => f.key == 'teleop_scored_l1');
+        kDefaultGameConfig.firstWhere((f) => f.key == 'teleop_offense');
 
     bloc
       ..add(FieldChanged(autoField, 3))
@@ -79,8 +79,8 @@ void main() {
     expect(repository.saved, hasLength(1));
     final record = repository.saved.single;
     expect(record.teamNumber, 751);
-    expect(record.autoData['auto_scored_l1'], 3);
-    expect(record.teleopData['teleop_scored_l1'], 5);
+    expect(record.autoData['auto_rating'], 3);
+    expect(record.teleopData['teleop_offense'], 5);
     expect(record.synced, isFalse);
   });
 }

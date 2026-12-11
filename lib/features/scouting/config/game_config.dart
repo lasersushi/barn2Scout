@@ -6,9 +6,9 @@ import 'field_config.dart';
 /// form, the stored JSON keys, and the analytics all derive from this list, so
 /// a new game means editing these entries — no UI or database rewrite.
 ///
-/// 2027's game is unknown at time of writing, so this is a realistic generic
-/// FRC layout: leave-line + scoring in auto, scoring + defense in teleop, a
-/// climb choice + timer in endgame.
+/// 2027's game is unknown at time of writing, so this holds only fields that
+/// fit any FRC game: leaving the starting line, a rating per phase, offense and
+/// defense ratings, and notes. Add the game's own fields at kickoff.
 const List<FieldConfig> kDefaultGameConfig = [
   // ---------------------------------------------------------------- AUTO ----
   FieldConfig(
@@ -55,13 +55,6 @@ const List<FieldConfig> kDefaultGameConfig = [
     type: FieldType.text,
   ),
   // ------------------------------------------------------------- ENDGAME ----
-  FieldConfig(
-    key: 'endgame_climb',
-    label: 'Climb Result',
-    phase: ScoutPhase.endgame,
-    type: FieldType.choice,
-    options: ['L1', 'L2', 'L3', 'None'],
-  ),
   FieldConfig(
     key: 'endgame_rating',
     label: 'Endgame Rating',
