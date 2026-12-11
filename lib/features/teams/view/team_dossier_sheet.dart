@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/config/app_config.dart';
 import '../../../data/models/team_strength.dart';
+import 'team_scouting_page.dart';
 
 /// Slides up when a team row is tapped on the picklist board. Shows that team's
 /// strength entirely from The Blue Alliance — OPR/DPR/CCWM, ranking, record,
@@ -207,12 +208,22 @@ class TeamDossierSheet extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
               child: Text(
-                'All figures from The Blue Alliance — no scouting data.',
+                'All figures above from The Blue Alliance — no scouting data.',
                 style: TextStyle(
                   fontSize: 11,
                   fontStyle: FontStyle.italic,
                   color: cs.onSurfaceVariant,
                 ),
+              ),
+            ),
+            // Kept below the TBA card and on its own page so nothing a scout
+            // wrote ever sits among, or feeds, the figures above.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.notes),
+                label: const Text('What our scouts wrote'),
+                onPressed: () => TeamScoutingPage.push(context, team: r.team),
               ),
             ),
           ],
